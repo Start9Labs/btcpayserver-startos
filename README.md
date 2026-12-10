@@ -185,7 +185,7 @@ Turns the Shopify integration on or off.
 
 Run when outbound-request protection rejects a private webhook, LNURL endpoint, custom Lightning connection, or a store's private SMTP relay.
 
-- **What it changes:** `ssrfexceptions` in BTCPay's config; it replaces the complete allowlist without disabling SSRF protection.
+- **What it changes:** `ssrfexceptions` in BTCPay's config; it replaces the complete allowlist without disabling SSRF protection. The action API represents an empty allowlist as `null`.
 - **Cost:** seconds, followed by a BTCPay restart.
 - **Repeat safety:** safe to repeat; clearing the field revokes all configured exceptions. Trust applies to the whole destination, not a URL path.
 - **Scope:** the action accepts exact ASCII hostnames and IP addresses, optionally port-restricted, not CIDR ranges. An allowed hostname trusts every address it resolves to. It grants no access through StartOS's network controls.

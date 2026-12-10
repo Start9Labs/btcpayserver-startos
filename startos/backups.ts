@@ -7,7 +7,6 @@ const PGDATA = `${PG_MOUNT}/18/docker`
 const DATABASES = ['btcpayserver', 'nbxplorer']
 const dumpPath = (db: string) => `/backup-target/${db}-db.dump`
 const tmpPath = (db: string) => `/tmp/${db}-db.dump`
-// PostgreSQL must not hold pg_ctl's output streams open.
 const PG_LOG = '/tmp/postgres.log'
 
 type Run = (cmd: string[], user?: 'root' | 'postgres') => Promise<unknown>
@@ -24,7 +23,7 @@ const withPostgres = (
     effects,
     { imageId: 'postgres' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'db',
+      volume: sdk.volumes.db,
       subpath: null,
       mountpoint: PG_MOUNT,
       readonly: false,
@@ -46,12 +45,13 @@ const withPostgres = (
           'pg_ctl',
           'start',
           '-w',
+          // The server must not inherit exec's output stream, or exec never returns.
+          '-l',
+          PG_LOG,
           '-t',
           '60',
           '-D',
           PGDATA,
-          '-l',
-          PG_LOG,
           '-o',
           '-c listen_addresses=',
         ])
