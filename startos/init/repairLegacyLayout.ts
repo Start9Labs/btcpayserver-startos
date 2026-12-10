@@ -109,7 +109,7 @@ const cleanupScript = `set -e
 
 const mainOnly = () =>
   sdk.Mounts.of().mountVolume({
-    volumeId: 'main',
+    volume: sdk.volumes.main,
     subpath: null,
     mountpoint: MAIN,
     readonly: false,
@@ -143,19 +143,19 @@ const removeLegacyLayout = (effects: T.Effects) =>
 async function moveVolumes(effects: T.Effects, stamp: string) {
   const mounts = mainOnly()
     .mountVolume({
-      volumeId: 'db',
+      volume: sdk.volumes.db,
       subpath: null,
       mountpoint: PG_MOUNT,
       readonly: false,
     })
     .mountVolume({
-      volumeId: 'btcpayserver',
+      volume: sdk.volumes.btcpayserver,
       subpath: null,
       mountpoint: BTCPAY,
       readonly: false,
     })
     .mountVolume({
-      volumeId: 'nbxplorer',
+      volume: sdk.volumes.nbxplorer,
       subpath: null,
       mountpoint: NBX,
       readonly: false,

@@ -14,25 +14,25 @@ export const manifest = setupManifest({
   images: {
     btcpay: {
       source: {
-        dockerTag: 'btcpayserver/btcpayserver:2.4.7',
+        dockerTag: 'btcpayserver/btcpayserver:2.5.0',
       },
       arch: ['x86_64', 'aarch64'],
     },
     nbx: {
       source: {
-        dockerTag: 'nicolasdorier/nbxplorer:2.6.21',
+        dockerTag: 'nicolasdorier/nbxplorer:2.6.25',
       },
       arch: ['x86_64', 'aarch64'],
     },
     postgres: {
       source: {
-        dockerTag: 'btcpayserver/postgres:18.6',
+        dockerTag: 'btcpayserver/postgres:18.7',
       },
       arch: ['x86_64', 'aarch64'],
     },
     shopify: {
       source: {
-        dockerTag: 'btcpayserver/shopify-app-deployer:1.11',
+        dockerTag: 'btcpayserver/shopify-app-deployer:1.12',
       },
       arch: ['x86_64', 'aarch64'],
     },
