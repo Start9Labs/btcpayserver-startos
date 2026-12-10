@@ -1,4 +1,4 @@
-import { backup, T } from '@start9labs/start-sdk'
+import { backup, T, utils } from '@start9labs/start-sdk'
 import { sdk } from './sdk'
 import { PG_MOUNT } from './utils'
 
@@ -56,11 +56,14 @@ const withPostgres = (
           '-c listen_addresses=',
         ])
       } catch (e) {
+        const error = utils.asError(e)
         const tail = await sub
-          .exec(['tail', '-n', '20', PG_LOG])
-          .then(({ stdout }) => String(stdout).trim())
-        const error = e instanceof Error ? e : new Error(String(e))
-        error.message += `\n${tail}`
+          .execFail(['tail', '-n', '20', PG_LOG], { user: 'postgres' })
+          .then(
+            ({ stdout }) => String(stdout).trim(),
+            () => '',
+          )
+        if (tail) error.message += `\n${tail}`
         throw error
       }
       await body(
