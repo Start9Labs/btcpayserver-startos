@@ -15,10 +15,11 @@ export const v_2_4_0_2 = VersionInfo.of({
       'Mises à jour internes (start-sdk 2.0.x). Corrige les sauvegardes de base de données qui pouvaient auparavant être créées vides.',
   },
   migrations: {
-    // The 0.3.x layout move used to live here, so it only ran for installs
-    // sorting below 2.4.0:2 — and every 0.3.x release from 2.4.2 onward
-    // converts above it. Now keyed on the layout, in
-    // init/repairLegacyLayout.ts.
+    // Direct upgrades require the BTCPay 2.0 database migrations.
+    up: IMPOSSIBLE,
     down: IMPOSSIBLE,
+    other: {
+      '>=2.0.0 && <2.4.0:2': { up: async () => {} },
+    },
   },
 })

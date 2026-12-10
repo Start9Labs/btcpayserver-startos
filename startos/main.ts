@@ -125,19 +125,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   let mounts = sdk.Mounts.of()
     .mountVolume({
-      volume: sdk.volumes.btcpayserver,
+      volumeId: 'btcpayserver',
       subpath: null,
       mountpoint: dataDir,
       readonly: false,
     })
     .mountVolume({
-      volume: sdk.volumes.btcpayserver,
+      volumeId: 'btcpayserver',
       subpath: 'Plugins',
       mountpoint: '/root/.btcpayserver/Plugins',
       readonly: false,
     })
     .mountVolume({
-      volume: sdk.volumes.nbxplorer,
+      volumeId: 'nbxplorer',
       subpath: null,
       mountpoint: nbxMountpoint,
       readonly: false,
@@ -208,7 +208,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     { imageId: 'nbx' },
     sdk.Mounts.of()
       .mountVolume({
-        volume: sdk.volumes.nbxplorer,
+        volumeId: 'nbxplorer',
         subpath: null,
         mountpoint: dataDir,
         readonly: false,
@@ -224,7 +224,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   )
 
   const pgMounts = sdk.Mounts.of().mountVolume({
-    volume: sdk.volumes.db,
+    volumeId: 'db',
     subpath: null,
     mountpoint: PG_MOUNT,
     readonly: false,
@@ -241,7 +241,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'monero-wallet-rpc' },
     sdk.Mounts.of().mountVolume({
-      volume: sdk.volumes.btcpayserver,
+      volumeId: 'btcpayserver',
       subpath: xmrWalletSubpath,
       mountpoint: xmrWalletDir,
       readonly: false,

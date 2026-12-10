@@ -10,7 +10,7 @@ export const privateDestinations = sdk.Action.withInput(
   async () => ({
     name: i18n('Configure Private Destinations'),
     description: i18n(
-      'Allow outbound HTTP requests to trusted private services without disabling SSRF protection.',
+      'Allow outbound requests to trusted private services without disabling SSRF protection.',
     ),
     warning: null,
     allowedStatuses: 'any',

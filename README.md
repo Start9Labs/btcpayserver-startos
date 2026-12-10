@@ -149,6 +149,8 @@ Two ordering points matter, and both come from dependencies rather than from set
 
 An install carried over from the older single-`main` layout has its data moved onto the four volumes on init, and that first start is long — it moves a database, and the Postgres image upgrades the cluster before accepting connections. The trigger is the old cluster still sitting under `main`, not a version, so **an empty BTCPay on such an install — no stores, no accounts, every password rejected — means the move has not run yet, and restarting the service runs it.** Where a destination volume was not already empty, what was in it is set aside under `main/superseded-<timestamp>/` rather than overwritten. An interrupted move resumes on the next start: a partial copy is discarded and copied again rather than set aside, and once the old cluster is renamed to `main/postgresql.retired` the move only finishes deleting the old layout. The Monero wallet directory of the old layout, `main/btcpayserver/altcoins/monero`, is owned outside the range the container can map, so the move can neither read nor delete it and leaves it where it is; a Monero wallet from that layout is set up again in BTCPay.
 
+The migration graph excludes releases older than BTCPay's minimum database version. An intermediate release must start successfully before a further update: BTCPay migrates its database at startup, not when StartOS installs the package.
+
 ## Actions
 
 Six actions, all user-facing.
@@ -181,7 +183,7 @@ Turns the Shopify integration on or off.
 
 ### Configure Private Destinations
 
-Run when a private webhook, LNURL endpoint or custom Lightning connection is rejected by outbound-request protection.
+Run when outbound-request protection rejects a private webhook, LNURL endpoint, custom Lightning connection, or a store's private SMTP relay.
 
 - **What it changes:** `ssrfexceptions` in BTCPay's config; it replaces the complete allowlist without disabling SSRF protection.
 - **Cost:** seconds, followed by a BTCPay restart.

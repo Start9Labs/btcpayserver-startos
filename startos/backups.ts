@@ -22,7 +22,7 @@ const withPostgres = (
     effects,
     { imageId: 'postgres' },
     sdk.Mounts.of().mountVolume({
-      volume: sdk.volumes.db,
+      volumeId: 'db',
       subpath: null,
       mountpoint: PG_MOUNT,
       readonly: false,
