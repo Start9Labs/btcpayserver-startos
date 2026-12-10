@@ -1,4 +1,4 @@
-import { FileHelper, T } from '@start9labs/start-sdk'
+import { FileHelper, T, utils } from '@start9labs/start-sdk'
 import { mkdir, readFile } from 'fs/promises'
 import {
   peerLocalHostId as btcPeerLocalHostId,
@@ -107,14 +107,22 @@ export const selfUiBridge = (effects: T.Effects) =>
     ssl: false,
   })
 
-/** Tor's SOCKS proxy `host:port` over the bridge. The 9050 fallback keeps it constant, so main never restarts on tor churn. */
-export const torSocksBridge = (effects: T.Effects) =>
-  sdk.host.getBridgeAddress(effects, {
-    packageId: 'tor',
-    hostId: socksHostId,
-    internalPort: socksPort,
-    fallbackPort: socksPort,
-  })
+/** Tor's SOCKS proxy `<osIp>:<port>`; watching only the port keeps tor churn from restarting main. */
+export const torSocksBridge = (effects: T.Effects) => ({
+  const: async () =>
+    `${await sdk.getOsIp(effects)}:${await utils.Watchable.combine(
+      effects,
+      [
+        sdk.host.getBridgeAddress(effects, {
+          packageId: 'tor',
+          hostId: socksHostId,
+          internalPort: socksPort,
+          fallbackPort: socksPort,
+        }),
+      ],
+      ([address]) => new URL(`socks5://${address}`).port,
+    ).const()}`,
+})
 
 /** LND's REST base URL over the bridge; `null` until LND's first wallet unlock. */
 export const lndRestBridge = (effects: T.Effects) => {

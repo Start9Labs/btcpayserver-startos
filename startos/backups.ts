@@ -22,7 +22,7 @@ const withPostgres = (
     effects,
     { imageId: 'postgres' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'db',
+      volume: sdk.volumes.db,
       subpath: null,
       mountpoint: PG_MOUNT,
       readonly: false,
@@ -43,6 +43,9 @@ const withPostgres = (
         'pg_ctl',
         'start',
         '-w',
+        // The server must not inherit exec's output stream, or exec never returns.
+        '-l',
+        '/tmp/postgres.log',
         '-t',
         '60',
         '-D',
