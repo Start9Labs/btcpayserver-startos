@@ -7,6 +7,8 @@ const PGDATA = `${PG_MOUNT}/18/docker`
 const DATABASES = ['btcpayserver', 'nbxplorer']
 const dumpPath = (db: string) => `/backup-target/${db}-db.dump`
 const tmpPath = (db: string) => `/tmp/${db}-db.dump`
+// PostgreSQL must not hold pg_ctl's output streams open.
+const PG_LOG = '/tmp/postgres.log'
 
 type Run = (cmd: string[], user?: 'root' | 'postgres') => Promise<unknown>
 
@@ -39,17 +41,28 @@ const withPostgres = (
         await run(['initdb', '-D', PGDATA, '-U', 'postgres'])
       }
       await run(['rm', '-f', `${PGDATA}/postmaster.pid`])
-      await run([
-        'pg_ctl',
-        'start',
-        '-w',
-        '-t',
-        '60',
-        '-D',
-        PGDATA,
-        '-o',
-        '-c listen_addresses=',
-      ])
+      try {
+        await run([
+          'pg_ctl',
+          'start',
+          '-w',
+          '-t',
+          '60',
+          '-D',
+          PGDATA,
+          '-l',
+          PG_LOG,
+          '-o',
+          '-c listen_addresses=',
+        ])
+      } catch (e) {
+        const tail = await sub
+          .exec(['tail', '-n', '20', PG_LOG])
+          .then(({ stdout }) => String(stdout).trim())
+        const error = e instanceof Error ? e : new Error(String(e))
+        error.message += `\n${tail}`
+        throw error
+      }
       await body(
         run,
         async (path) => (await sub.exec(['test', '-f', path])).exitCode === 0,
