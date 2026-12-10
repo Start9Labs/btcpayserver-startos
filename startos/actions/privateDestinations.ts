@@ -30,7 +30,9 @@ export const privateDestinations = sdk.Action.withInput(
   }),
 
   async ({ effects }) => ({
-    ssrfexceptions: await btcpayConfig.read((c) => c.ssrfexceptions).once(),
+    ssrfexceptions: await btcpayConfig
+      .read((c) => c.ssrfexceptions || null)
+      .once(),
   }),
 
   async ({ effects, input }) => {
