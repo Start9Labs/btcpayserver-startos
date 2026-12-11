@@ -75,7 +75,7 @@ const CLN_CONN_PREFIX = `type=clightning;server=unix:/${clnMountpoint}/`
 export const clnConnectionString = `${CLN_CONN_PREFIX}lightning-rpc`
 const LND_CONN_PREFIX = 'type=lnd-rest'
 export function lndConnectionString(restUrl: string) {
-  return `${LND_CONN_PREFIX};server=${restUrl}/;macaroonfilepath=${lndMountpoint}/admin.macaroon;allowinsecure=true`
+  return `${LND_CONN_PREFIX};server=${restUrl}/;macaroonfilepath=${lndMountpoint}/admin.macaroon`
 }
 // Eclair authenticates with an empty username and a password, so only `password`
 // is set. `bitcoin-host`/`bitcoin-auth` are accepted by BTCPay's parser but never

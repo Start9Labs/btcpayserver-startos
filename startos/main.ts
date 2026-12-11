@@ -62,6 +62,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   const config = await btcpayConfig.read().const(effects)
   if (!config) throw new Error('BTCPay config not found')
+  const lndEnabled = isLnd(config.btclightning)
 
   // Excludes the rescan keys `reset-start-height` clears, so clearing them cannot restart the service mid-rescan.
   const nbxConfig = await nbxplorerConfig
@@ -102,7 +103,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   } = {
     socksendpoint: await torSocksBridge(effects).const(),
   }
-  if (isLnd(config.btclightning)) {
+  if (lndEnabled) {
     const restUrl = await lndRestBridge(effects).const()
     if (restUrl) btcpayPatch.btclightning = lndConnectionString(restUrl)
   } else if (isCln(config.btclightning)) {
@@ -143,7 +144,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       readonly: false,
     })
 
-  if (isLnd(config.btclightning)) {
+  if (lndEnabled) {
     mounts = mounts.mountDependency<typeof lndManifest>({
       dependencyId: 'lnd',
       volumeId: 'public',
@@ -408,6 +409,26 @@ export const main = sdk.setupMain(async ({ effects }) => {
           }
         : null,
     )
+    .addOneshot('install-lnd-ca', () =>
+      lndEnabled
+        ? {
+            subcontainer: btcpaySub,
+            exec: {
+              fn: async (subcontainer) => {
+                await subcontainer.writeFile(
+                  '/usr/local/share/ca-certificates/startos-root-ca.crt',
+                  await sdk.getRootCa(effects),
+                )
+                await subcontainer.execFail(['update-ca-certificates'], {
+                  user: 'root',
+                })
+                return null
+              },
+            },
+            requires: [],
+          }
+        : null,
+    )
     .addDaemon('btcpay', {
       subcontainer: btcpaySub,
       exec: {
@@ -448,9 +469,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
       },
       // The Monero plugin opens its wallet only as BTCPay starts.
-      requires: xmrEnabled
-        ? ['nbxplorer', 'postgres', 'monero-wallet-rpc']
-        : ['nbxplorer', 'postgres'],
+      requires: [
+        'nbxplorer',
+        'postgres',
+        ...(lndEnabled ? (['install-lnd-ca'] as const) : []),
+        ...(xmrEnabled ? (['monero-wallet-rpc'] as const) : []),
+      ],
     })
 
   // Add Shopify app daemon if enabled
