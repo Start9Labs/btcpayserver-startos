@@ -1,4 +1,4 @@
-import { backup, T } from '@start9labs/start-sdk'
+import { backup, T, utils } from '@start9labs/start-sdk'
 import { sdk } from './sdk'
 import { PG_MOUNT } from './utils'
 
@@ -7,6 +7,7 @@ const PGDATA = `${PG_MOUNT}/18/docker`
 const DATABASES = ['btcpayserver', 'nbxplorer']
 const dumpPath = (db: string) => `/backup-target/${db}-db.dump`
 const tmpPath = (db: string) => `/tmp/${db}-db.dump`
+const PG_LOG = '/tmp/postgres.log'
 
 type Run = (cmd: string[], user?: 'root' | 'postgres') => Promise<unknown>
 
@@ -39,20 +40,32 @@ const withPostgres = (
         await run(['initdb', '-D', PGDATA, '-U', 'postgres'])
       }
       await run(['rm', '-f', `${PGDATA}/postmaster.pid`])
-      await run([
-        'pg_ctl',
-        'start',
-        '-w',
-        // The server must not inherit exec's output stream, or exec never returns.
-        '-l',
-        '/tmp/postgres.log',
-        '-t',
-        '60',
-        '-D',
-        PGDATA,
-        '-o',
-        '-c listen_addresses=',
-      ])
+      try {
+        await run([
+          'pg_ctl',
+          'start',
+          '-w',
+          // The server must not inherit exec's output stream, or exec never returns.
+          '-l',
+          PG_LOG,
+          '-t',
+          '60',
+          '-D',
+          PGDATA,
+          '-o',
+          '-c listen_addresses=',
+        ])
+      } catch (e) {
+        const error = utils.asError(e)
+        const tail = await sub
+          .execFail(['tail', '-n', '20', PG_LOG], { user: 'postgres' })
+          .then(
+            ({ stdout }) => String(stdout).trim(),
+            () => '',
+          )
+        if (tail) error.message += `\n${tail}`
+        throw error
+      }
       await body(
         run,
         async (path) => (await sub.exec(['test', '-f', path])).exitCode === 0,
