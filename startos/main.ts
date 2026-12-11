@@ -179,6 +179,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
     mounts,
     'btcpay',
   )
+  await btcpaySub.writeFile(
+    '/usr/local/share/ca-certificates/startos-root-ca.crt',
+    await sdk.getRootCa(effects),
+  )
 
   // Eclair's connection string carries its API password, which lives on Eclair's
   // volume — so unlike LND's it can only be assembled once the mount exists.
@@ -408,6 +412,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
           }
         : null,
     )
+    .addOneshot('trust-root-ca', {
+      subcontainer: btcpaySub,
+      exec: { command: ['update-ca-certificates'], user: 'root' },
+      requires: [],
+    })
     .addDaemon('btcpay', {
       subcontainer: btcpaySub,
       exec: {
@@ -448,9 +457,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
       },
       // The Monero plugin opens its wallet only as BTCPay starts.
-      requires: xmrEnabled
-        ? ['nbxplorer', 'postgres', 'monero-wallet-rpc']
-        : ['nbxplorer', 'postgres'],
+      requires: [
+        'nbxplorer',
+        'postgres',
+        'trust-root-ca',
+        ...(xmrEnabled ? (['monero-wallet-rpc'] as const) : []),
+      ],
     })
 
   // Add Shopify app daemon if enabled

@@ -51,7 +51,9 @@ Five unmodified published images. Three run always; the Monero wallet RPC only w
 | `monero-wallet-rpc` | The wallet RPC that BTCPay's Monero plugin keeps its view-only wallet in; present only while Monero is enabled |
 | `shopify`           | The Shopify app deployer; present only while that plugin is enabled                                            |
 
-Startup is ordered: `postgres` first, then `nbxplorer`, then `btcpay`, and `shopify` after that. While Monero is enabled, `monero-wallet-rpc` comes up before `btcpay`, and `btcpay` restarts whenever it does: BTCPay's Monero plugin opens its wallet only as BTCPay starts. One oneshot, `reset-start-height`, runs once NBXplorer is up — see [Actions](#actions). While Monero is enabled, a second, `chown-monero-wallets`, hands the wallet directory to the image's `monero` user, which the wallet RPC runs as.
+Startup is ordered: `postgres` first, then `nbxplorer`, then `btcpay`, and `shopify` after that. While Monero is enabled, `monero-wallet-rpc` comes up before `btcpay`, and `btcpay` restarts whenever it does: BTCPay's Monero plugin opens its wallet only as BTCPay starts. Before `btcpay` starts, the `trust-root-ca` oneshot adds this server's root CA to the `btcpay` container's system trust store. A second, `reset-start-height`, runs once NBXplorer is up — see [Actions](#actions). While Monero is enabled, a third, `chown-monero-wallets`, hands the wallet directory to the image's `monero` user, which the wallet RPC runs as.
+
+**BTCPay verifies HTTPS against that trust store.** BTCPay Server 2.5.0 ignores `allowinsecure`, `certthumbprint` and `certfilepath` in Lightning connection strings. LND's REST bridge address verifies, and so does every other HTTPS address of this server, including one a store dials itself, such as its own Lightning connection or a webhook. A node on another server needs a publicly trusted certificate.
 
 Postgres listens on loopback only and runs with trust authentication, which is safe because that loopback is inside this service's own network namespace: nothing outside the service can reach it, and the two databases are never exposed. The Monero wallet RPC listens on `127.0.0.1:18082` without RPC authentication, on the same terms.
 
@@ -71,7 +73,7 @@ Dependency volumes are mounted in as needed:
 | Mount                                     | Source                                        | Access    | Used for                                                |
 | ----------------------------------------- | --------------------------------------------- | --------- | ------------------------------------------------------- |
 | `/root/.bitcoin` (in `nbx`)               | Bitcoin's `public` volume                     | read-only | NBXplorer reads the node's RPC cookie                   |
-| `/mnt/lnd`                                | LND's `public` volume, `admin/` tier          | read-only | `admin.macaroon` and `tls.cert`                         |
+| `/mnt/lnd`                                | LND's `public` volume, `admin/` tier          | read-only | `admin.macaroon`                                        |
 | `/mnt/cln`                                | Core Lightning's `public` volume, `rpc/` tier | read-only | The `lightning-rpc` unix socket                         |
 | `/mnt/eclair`                             | Eclair's `public` volume, `api/` tier         | read-only | `password`, Eclair's API password                       |
 | `nbxplorer/monerod-public` (package code) | Monero's `public` volume                      | read-only | `rpc-login`, Monero's daemon RPC login, when one is set |
