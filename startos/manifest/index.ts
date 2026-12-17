@@ -14,13 +14,13 @@ export const manifest = setupManifest({
   images: {
     btcpay: {
       source: {
-        dockerTag: 'btcpayserver/btcpayserver:2.5.0',
+        dockerTag: 'btcpayserver/btcpayserver:2.5.1',
       },
       arch: ['x86_64', 'aarch64'],
     },
     nbx: {
       source: {
-        dockerTag: 'nicolasdorier/nbxplorer:2.6.25',
+        dockerTag: 'nicolasdorier/nbxplorer:2.6.27',
       },
       arch: ['x86_64', 'aarch64'],
     },
